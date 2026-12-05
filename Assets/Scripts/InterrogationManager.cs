@@ -1,5 +1,7 @@
 using UnityEngine;
 using TMPro;
+using UnityEngine.Serialization;
+using UnityEngine.UI;
 
 [System.Serializable]
 public class Question
@@ -11,93 +13,130 @@ public class Question
     public string reactionIfCalledLiar;
     public string reactionIfCalledTruth;
 }
-
 [System.Serializable]
 public class Suspect
 {
     public string name;
-    public Question[] questions;
+    [FormerlySerializedAs("questions")]
+    public Question[] killerQuestions;
+    public Question[] innocentQuestions;
 }
-
 public class InterrogationManager : MonoBehaviour
 {
     public TMP_Text nameText;
     public TMP_Text dialogueText;
     public TMP_Text bodyLanguageText;
     public TMP_Text[] questionButtons;
-
     public GameObject questionPanel;
     public GameObject judgePanel;
     public GameObject continuePanel;
-
+    public GameObject suspectSelectPanel;
     public Suspect[] suspects;
-    public int questionsPerSuspect = 2;
-
-    int currentSuspectIndex = 0;
-    int currentQuestionIndex = 0;
-    int totalQuestionsAsked = 0;
+    public int questionsPerSuspect = 3;
+    int killerIndex;
+    int currentSuspectIndex;
+    int currentQuestionIndex;
     int score = 0;
-
+    int[] questionsAsked;
+    bool[][] asked;
+    public GameObject accusationPanel;
+    public GameObject winPanel;
+    public GameObject losePanel;
     void Start()
     {
-        ShowQuestionMenu("What is your question?");
+        killerIndex = Random.Range(0, suspects.Length);
+        questionsAsked = new int[suspects.Length];
+        asked = new bool[suspects.Length][];
+        for (int i = 0; i < suspects.Length; i++)
+        {
+            asked[i] = new bool[questionButtons.Length];
+        }
+        ShowSuspectSelect();
     }
-
+    public void ShowSuspectSelect()
+    {
+        bool everyoneDone = true;
+        for (int i = 0; i < suspects.Length; i++)
+        {
+            if (questionsAsked[i] < questionsPerSuspect)
+            {
+                everyoneDone = false;
+            }
+        }
+        if (everyoneDone)
+        {
+            EndInterrogation();
+            return;
+        }
+        HideAllPanels();
+        suspectSelectPanel.SetActive(true);
+        nameText.text = "";
+        bodyLanguageText.text = "";
+        dialogueText.text = "who do you want to interrogate?";
+    }
+    public void SelectSuspect(int suspectIndex)
+    {
+        if (questionsAsked[suspectIndex] >= questionsPerSuspect)
+        {
+            dialogueText.text = "you already questiond " + suspects[suspectIndex].name + ".";
+            return;
+        }
+        currentSuspectIndex = suspectIndex;
+        ShowQuestionMenu("what is your question?");
+    }
     public void ShowQuestionMenu(string question)
     {
+        suspectSelectPanel.SetActive(false);
         questionPanel.SetActive(true);
         judgePanel.SetActive(false);
         continuePanel.SetActive(false);
-
         dialogueText.text = question;
         bodyLanguageText.text = "";
-
         Suspect currentSuspect = suspects[currentSuspectIndex];
         nameText.text = currentSuspect.name;
-
+        Question[] currentQuestions = GetQuestions(currentSuspectIndex);
         for (int i = 0; i < questionButtons.Length; i++)
         {
-            if (i < currentSuspect.questions.Length)
+            if (i < currentQuestions.Length)
             {
-                questionButtons[i].text = currentSuspect.questions[i].questionText;
+                questionButtons[i].text = currentQuestions[i].questionText;
+                if (asked[currentSuspectIndex][i])
+                {
+                    questionButtons[i].text = questionButtons[i].text + " (asked)";
+                }
             }
         }
     }
-
     public void AskQuestion(int questionIndex)
     {
+        if (asked[currentSuspectIndex][questionIndex])
+        {
+            return;
+        }
         currentQuestionIndex = questionIndex;
-        totalQuestionsAsked = totalQuestionsAsked + 1;
-
-        Question q = suspects[currentSuspectIndex].questions[questionIndex];
-
+        asked[currentSuspectIndex][questionIndex] = true;
+        questionsAsked[currentSuspectIndex] = questionsAsked[currentSuspectIndex] + 1;
+        Question q = GetQuestions(currentSuspectIndex)[questionIndex];
         questionPanel.SetActive(false);
         judgePanel.SetActive(true);
-
         dialogueText.text = q.answer;
         bodyLanguageText.text = q.bodyLanguage;
     }
-
     public void AccuseLiar()
     {
         Judge(true);
     }
-
     public void AccuseTruthTeller()
     {
         Judge(false);
     }
-
     void Judge(bool playerSaysLying)
     {
-        Question q = suspects[currentSuspectIndex].questions[currentQuestionIndex];
-
-        // Did the player guess correctly?
+        Question q = GetQuestions(currentSuspectIndex)[currentQuestionIndex];
         if (playerSaysLying == q.isLie)
         {
             score = score + 1;
         }
-
         judgePanel.SetActive(false);
         bodyLanguageText.text = "";
 
@@ -112,29 +151,61 @@ public class InterrogationManager : MonoBehaviour
 
         continuePanel.SetActive(true);
     }
-
     public void Continue()
     {
         continuePanel.SetActive(false);
-
-        if (totalQuestionsAsked >= questionsPerSuspect)
+        if (questionsAsked[currentSuspectIndex] >= questionsPerSuspect)
         {
-            EndInterrogation();
+            ShowSuspectSelect();
         }
         else
         {
             ShowQuestionMenu("Anything else?");
         }
     }
-
     void EndInterrogation()
     {
+        HideAllPanels();
+        accusationPanel.SetActive(true);
+        nameText.text = "";
+        bodyLanguageText.text = "";
+        dialogueText.text = "You questioned everyone. Who is the killer?";
+    }
+    Question[] GetQuestions(int suspectIndex)
+    {
+        if (suspectIndex == killerIndex)
+        {
+            return suspects[suspectIndex].killerQuestions;
+        }
+        else
+        {
+            return suspects[suspectIndex].innocentQuestions;
+        }
+    }
+    void HideAllPanels()
+    {
+        suspectSelectPanel.SetActive(false);
         questionPanel.SetActive(false);
         judgePanel.SetActive(false);
         continuePanel.SetActive(false);
-        bodyLanguageText.text = "";
-
-        dialogueText.text = "The interrogation is done. You made " + score + " correct calls out of " + totalQuestionsAsked;
-        Debug.Log("Score: " + score);
+        accusationPanel.SetActive(false);
+        winPanel.SetActive(false);
+        losePanel.SetActive(false);
     }
+    public void Accuse(int suspectIndex)
+    {
+        HideAllPanels();
+
+        if (suspectIndex == killerIndex)
+        {
+            winPanel.SetActive(true);
+            dialogueText.text = "You caught the killer. It was " + suspects[killerIndex].name + ".";
+        }
+        else
+        {
+            losePanel.SetActive(true);
+            dialogueText.text = "Wrong person. The killer was " + suspects[killerIndex].name + ".";
+        }
+    }
+
 }

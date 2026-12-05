@@ -1840,28 +1840,26 @@ MonoBehaviour:
   m_text: '<size=130%><b>HOW TO PLAY</b></size>
 
 
-    You are a detective. A crime
-    has been committed and one of the suspects is the killer.
-
-
     <b>INTERROGATION</b>
 
-    Question
-    each suspect. After they answer, read their words and their body language, then
-    call it: TRUTH or LYING.
+    You
+    are the detective. Question each suspect. After they answer, read their words
+    and their body language, then call it: TRUTH or LYING.
 
 
     <b>LIE DETECTOR</b>
 
-    Type a statement. The
-    AI decides whether it sounds like a lie, and it learns from what you teach it.
+    Type 
+    your alibi. The AI decides whether it sounds like a lie. Try to trick it and
+    see if you can get away as innocent
 
 
     <b>WINNING</b>
 
-    Interrogate
-    every suspect, then accuse the one you think is the killer. Guess right and you
-    win. Guess wrong and you lose.'
+    Interrogate every
+    suspect, then accuse the one you think is the killer. Guess right and you win.
+    Guess wrong and you lose. Or make the AI think you''re innocent and you win.
+    Get caught and you lose.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

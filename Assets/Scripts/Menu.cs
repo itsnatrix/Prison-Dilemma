@@ -11,7 +11,10 @@ public class Menu : MonoBehaviour
     {
         SceneManager.LoadScene("LieDetector");
     }
-
+    public void OnMainMenuButton()
+    {
+        SceneManager.LoadScene("Main Menu");
+    }
     public void OnQuitButton()
     {
         Application.Quit();
