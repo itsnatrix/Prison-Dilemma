@@ -104,7 +104,7 @@ public class DecisionTreeManager : MonoBehaviour{
         if (Keyboard.current.enterKey.wasPressedThisFrame && endGame == false){
             decision = Decide();
             Debug.Log("AI decides: " + decision);
-            if(decision == "suspicious"){
+            if(decision == "suspicious" || decision == "lie"){
                 guiltyCount++;
             }
             questionSelector();
@@ -112,7 +112,7 @@ public class DecisionTreeManager : MonoBehaviour{
         else if(Keyboard.current.enterKey.wasPressedThisFrame && endGame == true && titleScreenNextFrame == false){
             decision = Decide();
             Debug.Log("AI decides: " + decision);
-            if(decision == "suspicious"){
+            if(decision == "suspicious" || decision == "lie"){
                 guiltyCount++;
             }
             endGameMethod();
