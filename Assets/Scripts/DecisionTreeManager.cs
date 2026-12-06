@@ -13,6 +13,7 @@ public class DecisionTreeManager : MonoBehaviour{
     private int guiltyCount = 0; //How many answers the AI judged guilty
     private bool titleScreenNextFrame = false; //True after the verdict is shown, so the next right click goes to the main menu
     private bool endGame = false; //True once the third question is shown, so the next Enter gives the verdict
+    private string decision; //Stores the output to be checked on whether the AI thought the user was suspicious or not
 
     
     public string examplesResource = "ai"; //Starting data
@@ -79,8 +80,8 @@ public class DecisionTreeManager : MonoBehaviour{
         };
             if(situation.confess == "yes"){                    
                 autoGuilty = true;
+                }
 
-        }
 
         return situation;  
     }
@@ -101,7 +102,11 @@ public class DecisionTreeManager : MonoBehaviour{
     //Update is called once per frame
     void Update(){
         if (Keyboard.current.enterKey.wasPressedThisFrame && endGame == false){
-            Debug.Log("AI decides: " + Decide());
+            decision = Decide();
+            Debug.Log("AI decides: " + decision);
+            if(decision == "suspicious"){
+                guiltyCount++;
+            }
             questionSelector();
             }
         else if(Keyboard.current.enterKey.wasPressedThisFrame && endGame == true && titleScreenNextFrame == false){
@@ -181,7 +186,7 @@ public class DecisionTreeManager : MonoBehaviour{
 
     //Runs after the last question to determine if the user is innocent or guilty.
     void endGameMethod(){
-        Debug.Log(autoGuilty);
+        Debug.Log(guiltyCount);
         if(guiltyCount >= 2 || autoGuilty == true){
                 questionText.text = "I think you're guilty! \n YOU LOSE! \n Right click to go back to the main menu.";
             }
