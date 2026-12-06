@@ -110,7 +110,10 @@ public class DecisionTreeManager : MonoBehaviour{
             questionSelector();
             }
         else if(Keyboard.current.enterKey.wasPressedThisFrame && endGame == true && titleScreenNextFrame == false){
-            Debug.Log("AI decides: " + Decide());
+            Debug.Log("AI decides: " + decision);
+            if(decision == "suspicious"){
+                guiltyCount++;
+            }
             endGameMethod();
         }
         else if(Mouse.current.rightButton.wasPressedThisFrame  && endGame == true && titleScreenNextFrame == true){
